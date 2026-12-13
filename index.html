@@ -2093,6 +2093,26 @@ a.site-banner[href]:active{transform:scale(.99);}
 .usg-bar{height:10px;border-radius:99px;background:#eceaf7;overflow:hidden;}
 .usg-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8b7cf6,#5443c7);}
 .usg-bar.warn i{background:#f59f00;} .usg-bar.bad i{background:#e03131;}
+.sys-banner{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid #ececf5;background:#f6f5fc;}
+.sys-banner b{display:block;font-size:.86rem;font-weight:800;color:#2b2850;} .sys-banner small{display:block;font-size:.68rem;color:#6b6890;margin-top:1px;}
+.sys-banner.ok{background:#f0fdf4;border-color:#bbf7d0;} .sys-banner.ok b{color:#15803d;}
+.sys-banner.bad{background:#fef2f2;border-color:#fecaca;} .sys-banner.bad b{color:#b91c1c;}
+.sys-dot{flex:none;width:12px;height:12px;border-radius:50%;background:#a5a2c4;font-style:normal;}
+.ok>.sys-dot{background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.18);}
+.bad>.sys-dot{background:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.18);}
+.sys-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid #ececf5;background:#fff;margin-top:8px;}
+.sys-row.ok{border-color:#bbf7d0;background:#f6fef9;} .sys-row.bad{border-color:#fecaca;background:#fff5f5;}
+.sys-t{flex:1;min-width:0;} .sys-t b{display:block;font-size:.8rem;font-weight:800;color:#2b2850;}
+.sys-t small{display:block;font-size:.68rem;line-height:1.45;color:#6b6890;word-break:break-word;}
+.sys-row.bad .sys-t small{color:#b91c1c;}
+.sys-ms{flex:none;font-size:.64rem;font-weight:700;color:#8a87a8;}
+.sys-count{font-size:.7rem;font-weight:800;color:#1d4ed8;background:#dbeafe;border-radius:99px;padding:4px 10px;} .sys-count:empty{display:none;}
+.sys-dev{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid #ececf5;background:#fff;margin-top:8px;}
+.sys-dev.me{border-color:#bfdbfe;background:#f3f8ff;}
+.sys-di{flex:none;width:34px;height:34px;border-radius:10px;background:#e8e8f2;color:#4b4870;display:flex;align-items:center;justify-content:center;} .sys-di svg{width:18px;height:18px;}
+.sys-dev .sys-t b em{font-style:normal;font-size:.58rem;font-weight:800;color:#fff;background:#2563eb;border-radius:99px;padding:2px 7px;margin-left:6px;vertical-align:middle;white-space:nowrap;display:inline-block;}
+.sys-ip{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;color:#2b2850;}
+
 
 
 .adm-flw{margin:8px 0 2px;padding:9px 11px;border-radius:12px;background:#f5f3ff;border:1px solid #e4defc;font-size:.76rem;color:#4b4775;display:flex;flex-direction:column;gap:4px;}
@@ -2899,7 +2919,7 @@ textarea.rk-in{resize:none;min-height:76px;line-height:1.45;}
         <!-- Panel Fast: username + password -->
         <div id="pnlFast" style="display:none;">
           <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 12px;font-size:0.75rem;font-weight:600;color:#1e40af;margin-bottom:1rem;line-height:1.55;">
-            Robux <strong>langsung masuk</strong> setelah pembayaran dikonfirmasi. Data akun dikirim ke admin via WhatsApp.
+            Robux <strong>langsung masuk</strong> setelah pembayaran dikonfirmasi. Data akun dikirim ke admin via Telegram.
           </div>
           <div class="inp-group">
             <label class="inp-label">Username Roblox</label>
@@ -4066,7 +4086,7 @@ function renderAkun(gridId, key){
 function akunBuy(key, id){
   const a = (AKUN_LIST[key] || []).find(x => x.id === id); if(!a) return;
   const msg = 'Halo Min, saya mau beli akun:\n' + a.title + '\nHarga: ' + rp(a.price) + '\nID: ' + a.id;
-  window.open('https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(msg), '_blank');
+  openAdminTG(msg);
 }
 function flowSet(id, n){
   const el = document.getElementById(id); if(!el) return;
@@ -5717,7 +5737,7 @@ renderApps();
             <ol class="gm-tips" id="cpTips">
               <li>Pilih seri &amp; durasi paket yang kamu mau.</li>
               <li>Tekan <b>Bayar Sekarang</b> dan bayar via QRIS.</li>
-              <li id="cpTipsExtra">Kode aktivasi dikirim via WhatsApp setelah pembayaran dikonfirmasi.</li>
+              <li id="cpTipsExtra">Kode aktivasi dikirim via Telegram setelah pembayaran dikonfirmasi.</li>
               <li>Butuh bantuan? Hubungi admin 24/7.</li>
             </ol>
           </div>
@@ -5800,7 +5820,7 @@ renderApps();
           <div class="success-wrap">
             <div class="sico"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="#6556e0" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg></div>
             <div class="stit">Pembayaran Berhasil!</div>
-            <div class="ssub">Pesanan Cloud Phone kamu sedang diproses. Kode aktivasi akan dikirim admin via WhatsApp.</div>
+            <div class="ssub">Pesanan Cloud Phone kamu sedang diproses. Kode aktivasi akan dikirim admin via Telegram.</div>
             <div class="sdet" id="cpSuccessDetail"></div>
             <button class="mbtn" onclick="closeCPModal()" style="margin-top:0.5rem;">Selesai</button>
           </div>
@@ -5889,6 +5909,7 @@ renderApps();
             <button type="button" class="adm-tab" data-t="shop" role="tab" onclick="admSetTab('shop')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>Produk</span></button>
             <button type="button" class="adm-tab" data-t="media" role="tab" onclick="admSetTab('media')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="9" r="1.6"/><path d="M21 16l-5-5L5 21"/></svg><span>Media</span></button>
             <button type="button" class="adm-tab" data-t="rekber" role="tab" onclick="admSetTab('rekber')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8.2-8 9-4.8-.8-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span>Rekber</span><i id="admRkBadge"></i></button>
+            <button type="button" class="adm-tab" data-t="system" role="tab" onclick="admSetTab('system')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Sistem</span><i id="admSysBadge"></i></button>
           </div>
           </div>
           <button type="button" class="adm-logout" onclick="doAdminLogout()">Logout</button>
@@ -5987,6 +6008,20 @@ renderApps();
           <div id="mdList"></div>
         </div>
         <!-- TAB REKBER -->
+        <!-- TAB SISTEM -->
+        <div class="adm-pane" id="admPaneSystem" hidden>
+          <div class="usg-card">
+            <div class="usg-h"><b>Status Sistem</b><button type="button" class="sh-b" onclick="sysLoad()" id="sysBtn">Cek</button></div>
+            <div class="sys-banner" id="sysBanner"><i class="sys-dot"></i><div><b>Belum dicek</b><small>Tekan Cek untuk memeriksa semua sistem.</small></div></div>
+            <div id="sysList"></div>
+          </div>
+          <div class="usg-card">
+            <div class="usg-h"><b>Perangkat Login Admin</b><span class="sys-count" id="sysDevCount"></span></div>
+            <div id="sysDevList" class="usg-note">Tekan Cek untuk melihat perangkat yang sedang login.</div>
+            <div class="usg-note">Setiap perangkat dihitung dari sesi login (berlaku 30 hari). Logout menghapus perangkat dari daftar. Perangkat yang login sebelum fitur ini ada baru muncul setelah membuka tab Sistem.</div>
+          </div>
+        </div>
+
         <div class="adm-pane" id="admPaneRekber" hidden>
           <div class="adm-note"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6556e0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px"><path d="M12 3l8 3v6c0 4.5-3.2 8.2-8 9-4.8-.8-8-4.5-8-9V6l8-3z"/></svg><div>Semua room rekber buatan pembeli. Ketuk satu room untuk membaca dan ikut membalas sebagai <b>Admin</b>. Room hilang otomatis 30 hari setelah aktivitas terakhir; foto &amp; suara 14 hari.</div></div>
           <div class="rkadm-bar"><b id="rkAdmCount">0 room</b><button type="button" onclick="rkAdmRender(false)">↻ Muat ulang</button></div>
@@ -6036,7 +6071,12 @@ renderApps();
 
 <script>
 /* ── CONFIG ──────────────────────────────────────────── */
-const WA_NUM = '6285746001537';
+const ADMIN_TG = 'https://t.me/nica_acu';
+/* Telegram tidak bisa prefill pesan: salin teks ke clipboard (best-effort) lalu buka chat admin. */
+function openAdminTG(msg){
+  try { if (msg && navigator.clipboard) navigator.clipboard.writeText(msg).catch(function(){}); } catch(_) {}
+  window.open(ADMIN_TG, '_blank');
+}
 const QRIS_TAX  = 0.007; // 0.7%
 const qrisFee = harga => Math.ceil(harga * QRIS_TAX);
 const qrSrc = (payment, size) => payment.qr_image || ('https://api.qrserver.com/v1/create-qr-code/?size=' + size + 'x' + size + '&data=' + encodeURIComponent(payment.payment_number));
@@ -6216,19 +6256,8 @@ function runOrderAnimation(cfg) {
   }, ANIM_MS);
 }
 
-function jokiOpenWhatsApp(name, num) {
-  const waMsg = `Halo ${name}, saya mau order Joki Akun Roblox (Violence District / Fish It / lainnya)`;
-  const waUrl = `https://wa.me/${num}?text=${encodeURIComponent(waMsg)}`;
-  window.open(waUrl, '_blank');
-  $('jokiRedirectOverlay').classList.remove('active');
-  document.body.style.overflow = '';
-  $('jokiParticles').innerHTML = '';
-}
-
 function quickOpenWhatsApp() {
-  const waMsg = window.__quickWaMsg || 'Halo, saya mau order.';
-  if (window.__quickLink) window.open(window.__quickLink, '_blank');
-  else window.open(`https://wa.me/${WA_NUM}?text=${encodeURIComponent(waMsg)}`, '_blank');
+  window.open(window.__quickLink || ADMIN_TG, '_blank');
   $('jokiRedirectOverlay').classList.remove('active');
   document.body.style.overflow = '';
   $('jokiParticles').innerHTML = '';
@@ -6247,7 +6276,7 @@ const RBX_INFO = {
   vu:     {title:'Robux Via Username', desc:'Aman tanpa password! Mulai Rp 75.000 / 500 Robux.', art:'coin',  extra:'Akun wajib sudah ON verifikasi 2 langkah (2FA) dan verifikasi umur 18+.'},
   slow:   {title:'Robux 5-7 Hari',     desc:'Hemat dompet! Mulai Rp 60.000 / 400 Robux.', art:'coin',  extra:'Robux masuk dalam 5-7 hari kerja.'},
   follow: {title:'Pengikut Roblox',    desc:'Pengikut instan & aman. Mulai Rp 13.000 / 1.000 Pengikut.', art:'follow', extra:'Cukup username Roblox tujuan, tanpa password.'},
-  fast:   {title:'Robux Via Login',    desc:'Robux langsung masuk lewat login akun.', art:'coin',  extra:'Data akun dikirim ke admin via WhatsApp.'}
+  fast:   {title:'Robux Via Login',    desc:'Robux langsung masuk lewat login akun.', art:'coin',  extra:'Data akun dikirim ke admin via Telegram.'}
 };
 function openModalFromBanner(type) { rbxSelectType(type); }
 
@@ -6876,7 +6905,7 @@ async function handlePaymentSuccess() {
   } catch(_) {}
 
   if (activeType === 'fast') {
-    // Kirim ke WA dengan data login
+    // Kirim ke admin (Telegram) dengan data login
     const profileUrl = `https://www.roblox.com/users/profile?username=${encodeURIComponent(uname)}`;
     const waMsg = [
       'Halo Min MENG STORE! Saya sudah bayar via Login.','',
@@ -6890,12 +6919,12 @@ async function handlePaymentSuccess() {
       '',
       '_Mohon segera diproses. Terima kasih!_'
     ].join('\n');
-    window.open(`https://wa.me/${WA_NUM}?text=${encodeURIComponent(waMsg)}`, '_blank');
+    openAdminTG(waMsg);
   }
 
   // Tampilkan sukses
   $('successMsg').textContent  = activeType==='fast'
-    ? 'Data akun dikirim ke admin via WhatsApp. Robux akan segera masuk!'
+    ? 'Data akun dikirim ke admin via Telegram. Robux akan segera masuk!'
     : activeType==='joki'
     ? 'Pesanan joki kamu sedang diproses. Level akan segera naik!'
     : activeType==='vu'
@@ -7072,8 +7101,8 @@ function cpRenderInfo() {
   $('cpInfoTitle').textContent = gp ? 'GenPlay Cloud Phone' : 'Redfingger Cloud Phone';
   $('cpInfoDesc').textContent = (gp ? 'Server Vietnam, performa kencang! ' : 'AFK game 24 jam, aman tanpa password! ') + 'Mulai ' + rp(cheapest.harga) + ' / ' + cheapest.hari + ' Hari.';
   $('cpTipsExtra').textContent = gp
-    ? 'Pilih seri (S845 / S855 / S865), lalu durasi sewa. Kode aktivasi dikirim via WhatsApp.'
-    : 'Kode aktivasi dikirim via WhatsApp setelah pembayaran dikonfirmasi.';
+    ? 'Pilih seri (S845 / S855 / S865), lalu durasi sewa. Kode aktivasi dikirim via Telegram.'
+    : 'Kode aktivasi dikirim via Telegram setelah pembayaran dikonfirmasi.';
   const art = $('cpArt'); art.classList.toggle('gp', gp); art.classList.toggle('rf', !gp);
   const im = $('cpArtImg'); im.style.display = ''; im.src = gp ? 'assets/genplay.png' : 'assets/redfinger.png';
   $('cpTips').classList.remove('open');
@@ -7362,7 +7391,7 @@ function renderOrderCard(o) {
   const cd = o.status === 'unpaid'
     ? `<div class="trk-cd-row">Hilang otomatis dalam <b class="trk-cd" data-exp="${(o.createdAt || 0) + UNPAID_TTL}">${fmtCountdown((o.createdAt || 0) + UNPAID_TTL - Date.now())}</b></div>` : '';
   const help = o.status === 'paid'
-    ? `<a class="trk-wa" target="_blank" rel="noopener" href="https://wa.me/${WA_NUM}?text=${encodeURIComponent('Halo Min, mau tanya status pesanan ' + o.id)}">Tanya admin via WhatsApp</a>` : '';
+    ? `<a class="trk-wa" target="_blank" rel="noopener" href="${ADMIN_TG}">Tanya admin via Telegram</a>` : '';
   return `
     <div class="trk-card st-${o.status}${canPay ? ' trk-click' : ''}"${canPay ? ` onclick="openPayView('${escHtml(o.id)}')" role="button" tabindex="0"` : ''}>
       <div class="trk-top">
@@ -7440,7 +7469,7 @@ async function doTrack() {
   res.innerHTML = `
     <div class="admin-empty" style="padding:16px 0;">
       <span style="font-size:.82rem;">${srvErr ? 'Server pesanan belum bisa diakses. Coba lagi sebentar.' : `Pesanan <strong>${escHtml(q)}</strong> tidak ditemukan.`}<br>
-      <span style="color:var(--text-light);font-size:.75rem;">Transaksi yang belum dibayar hilang setelah 30 menit. Hubungi admin via WhatsApp jika sudah membayar.</span></span>
+      <span style="color:var(--text-light);font-size:.75rem;">Transaksi yang belum dibayar hilang setelah 30 menit. Hubungi admin via Telegram jika sudah membayar.</span></span>
     </div>`;
 }
 
@@ -7646,6 +7675,8 @@ function startAdmAuto() { stopAdmAuto(); _admAuto = setInterval(pollFollowers, 6
 function stopAdmAuto()  { if (_admAuto) { clearInterval(_admAuto); _admAuto = null; } }
 
 function doAdminLogout() {
+  if(admLoggedIn && admPassVal){ try{ fetch('/api/order-list?logout=1', {headers:{'x-admin-pass':admPassVal}, keepalive:true}).catch(function(){}); }catch(_){} } // hapus perangkat ini dari daftar login
+  { const b = $('admSysBadge'); if(b) b.textContent = ''; }
   if(typeof rkClose === 'function' && RK.admin) rkClose();
   admLoggedIn = false; admPassVal = ''; stopAdmAuto(); rkAdmRooms = []; rkAdmBadge();
   try { localStorage.removeItem(ADM_LS); } catch(_) {}
@@ -8073,11 +8104,12 @@ function admSetTab(t){
   admTab = t; admMenuClose();
   { const btn = document.querySelector('.adm-tab[data-t="' + t + '"]'), cur = $('admCur'); if(btn && cur){ const sv = btn.querySelector('svg'), sp = btn.querySelector('span'); cur.innerHTML = (sv ? sv.outerHTML : '') + '<span>' + (sp ? sp.textContent : '') + '</span>'; } }
   document.querySelectorAll('.adm-tab').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  [['orders','admPaneOrders'],['price','admPanePrice'],['shop','admPaneShop'],['media','admPaneMedia'],['rekber','admPaneRekber']].forEach(([k,id]) => { $(id).hidden = (k !== t); });
+  [['orders','admPaneOrders'],['price','admPanePrice'],['shop','admPaneShop'],['media','admPaneMedia'],['rekber','admPaneRekber'],['system','admPaneSystem']].forEach(([k,id]) => { $(id).hidden = (k !== t); });
   if(t === 'price') pzRender();
   if(t === 'shop') shRender();
   if(t === 'media') mdRender();
   if(t === 'rekber') rkAdmRender(false);
+  if(t === 'system') sysLoad();
 }
 admSetTab('orders');
 function admCatReset(){ pzDraft = {}; pzQuery = ''; mdBusy = {}; shDraft = null; shView = null; shQuery = ''; admSetTab('orders'); }
@@ -8225,6 +8257,57 @@ async function usageLoad(){
       `<div class="usg-note">${u.keys != null ? u.keys.toLocaleString('id-ID') + ' kunci tersimpan · ' : ''}Jumlah perintah dihitung sendiri oleh toko (perkiraan, bisa sedikit kurang). Angka resmi ada di dashboard Upstash. Batas = paket Free.</div>`;
   }catch(e){ body.className = 'usg-note'; body.textContent = e.message || 'Gagal memuat'; }
   btn.disabled = false; btn.textContent = 'Muat ulang';
+}
+
+/* ── ADMIN: status sistem & perangkat login (manual, dicek saat tab Sistem dibuka / tombol Cek) ── */
+let sysBusy = false;
+const sysTime = ts => ts ? new Date(ts).toLocaleString('id-ID', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'}) : '-';
+function sysAgo(ts){
+  const s = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if(s < 60) return 'baru saja';
+  if(s < 3600) return Math.floor(s / 60) + ' menit lalu';
+  if(s < 86400) return Math.floor(s / 3600) + ' jam lalu';
+  return Math.floor(s / 86400) + ' hari lalu';
+}
+function sysBanner(ok, title, sub){
+  const b = $('sysBanner'); b.className = 'sys-banner ' + (ok ? 'ok' : 'bad');
+  b.innerHTML = '<i class="sys-dot"></i><div><b>' + escHtml(title) + '</b><small>' + escHtml(sub) + '</small></div>';
+}
+function sysRender(d){
+  const bad = d.systems.filter(x => !x.ok);
+  sysBanner(!bad.length, bad.length ? bad.length + ' sistem bermasalah' : 'Semua sistem normal', 'Dicek ' + sysTime(d.checkedAt));
+  $('admSysBadge').textContent = bad.length ? String(bad.length) : '';
+  $('sysList').innerHTML = d.systems.map(x =>
+    '<div class="sys-row ' + (x.ok ? 'ok' : 'bad') + '"><i class="sys-dot"></i><div class="sys-t"><b>' + escHtml(x.name) + '</b><small>' + escHtml(x.detail) + '</small></div><span class="sys-ms">' + x.ms + ' ms</span></div>'
+  ).join('');
+  const dv = d.devices || {count:0, list:[]};
+  $('sysDevCount').textContent = dv.count + ' perangkat';
+  const el = $('sysDevList');
+  if(dv.error){ el.className = 'usg-note'; el.textContent = 'Daftar perangkat gagal dimuat: ' + dv.error; return; }
+  el.className = '';
+  el.innerHTML = dv.list.length ? dv.list.map(x =>
+    '<div class="sys-dev' + (x.current ? ' me' : '') + '"><div class="sys-di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></div>' +
+    '<div class="sys-t"><b>' + escHtml(x.label || 'Perangkat') + (x.current ? '<em>Perangkat ini</em>' : '') + '</b>' +
+    '<small>IP: <span class="sys-ip">' + escHtml(x.ip) + '</span>' + (x.loginIp && x.loginIp !== x.ip ? ' · IP saat login: <span class="sys-ip">' + escHtml(x.loginIp) + '</span>' : '') + '</small>' +
+    '<small>' + (x.legacy ? 'Terdeteksi ' : 'Masuk ') + sysTime(x.createdAt) + ' · aktif ' + sysAgo(x.lastSeen) + '</small></div></div>'
+  ).join('') : '<div class="usg-note">Belum ada perangkat tercatat.</div>';
+}
+async function sysLoad(){
+  if(sysBusy) return; sysBusy = true;
+  const btn = $('sysBtn'); btn.disabled = true; btn.textContent = 'Memeriksa…';
+  try{
+    const r = await fetch('/api/order-list?status=1', {headers:{'x-admin-pass':admPassVal}});
+    const d = await r.json().catch(() => ({}));
+    if(r.status === 401){ doAdminLogout(); return; }
+    if(!r.ok || !d.systems) throw new Error(d.error || ('Server membalas HTTP ' + r.status));
+    sysRender(d);
+  }catch(e){
+    // server tidak bisa dihubungi / error = sistem utama bermasalah -> merah
+    sysBanner(false, 'Server tidak merespons', (e && e.message) || 'Gagal terhubung');
+    $('sysList').innerHTML = ''; $('admSysBadge').textContent = '!';
+  }finally{
+    sysBusy = false; btn.disabled = false; btn.textContent = 'Cek ulang';
+  }
 }
 
 /* ── ADMIN: PRODUK (jumlah, nama, deskripsi, game / cloud phone / aplikasi baru) ───────── */
