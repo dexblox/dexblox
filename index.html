@@ -2138,6 +2138,13 @@ a.site-banner[href]:active{transform:scale(.99);}
 .th-row input[type=color]{width:46px;height:34px;border:1px solid #e1ddf5;border-radius:8px;padding:2px;background:#fff;cursor:pointer;}
 .th-row span{flex:1;} .th-hex{font:600 .74rem ui-monospace,monospace;color:#6b6890;}
 .th-pre{display:flex;gap:8px;flex-wrap:wrap;}
+.th-wheel{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px;border:1px solid #e6e4f5;border-radius:16px;background:#fbfbfe;}
+.th-tgs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;width:100%;} .th-tgs>span{font-size:.7rem;font-weight:700;color:#6b6890;width:100%;text-align:center;}
+.th-tg{display:inline-flex;align-items:center;gap:6px;border:1px solid #d9d6ec;background:#fff;color:#2b2850;border-radius:99px;padding:6px 12px 6px 8px;font:700 .74rem inherit;font-family:inherit;cursor:pointer;}
+.th-tg i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.18);flex:none;}
+.th-tg.on{background:#2b2850;border-color:#2b2850;color:#fff;} .th-tg.on i{border-color:#fff;}
+.thw{width:100%;max-width:300px;height:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;} .thw path,.thw circle[data-c]{cursor:pointer;stroke:#fff;stroke-width:.5;}
+.th-wheel .th-note{text-align:center;}
 .th-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #e1ddf5;background:#fff;border-radius:50px;padding:6px 11px;font:700 .72rem 'Inter',sans-serif;cursor:pointer;}
 .th-chip i{width:14px;height:14px;border-radius:50%;display:inline-block;}
 .th-act{display:flex;gap:8px;flex-wrap:wrap;}
@@ -8891,10 +8898,55 @@ function themeCardHtml(){
   return `<div class="th-card"><h3 class="th-h">Warna Website</h3>
     <div class="th-note">Ubah warna seluruh situs sesuka hati. Perubahan langsung terlihat sebagai pratinjau; tekan <b>Simpan warna</b> supaya dipakai pengunjung.</div>
     <div class="th-pre">${THEME_PRE.map((p, i) => `<button type="button" class="th-chip" onclick="themePreset(${i})"><i style="background:linear-gradient(135deg,${p[1]},${p[2]})"></i>${p[0]}</button>`).join('')}</div>
-    ${Object.keys(THEME_DEF).map(k => `<label class="th-row"><span>${THEME_LBL[k]}</span><b class="th-hex" data-k="${k}">${t[k]}</b><input type="color" value="${t[k]}" oninput="themeSet('${k}', this.value)"></label>`).join('')}
+    ${themeWheelHtml()}
+    ${Object.keys(THEME_DEF).map(k => `<label class="th-row"><span>${THEME_LBL[k]}</span><b class="th-hex" data-k="${k}">${t[k]}</b><input type="color" data-k="${k}" value="${t[k]}" oninput="themeSet('${k}', this.value)"></label>`).join('')}
     <div class="th-act"><button type="button" class="md-b up" onclick="themeSave()">Simpan warna</button><button type="button" class="md-b" onclick="themeReset()">Kembalikan bawaan</button></div></div>`;
 }
-function themeSet(k, v){ themeDraft = Object.assign(themeCur(), {[k]: v}); window.applyTheme(themeDraft); const h = document.querySelector('.th-hex[data-k="' + k + '"]'); if(h) h.textContent = v; }
+function themeSet(k, v){
+  themeDraft = Object.assign(themeCur(), {[k]: v}); window.applyTheme(themeDraft);
+  const h = document.querySelector('.th-hex[data-k="' + k + '"]'); if(h) h.textContent = v;
+  const inp = document.querySelector('.th-row input[data-k="' + k + '"]'); if(inp && inp.value !== v) inp.value = v;
+  const sw = document.querySelector('.th-tg i[data-sw="' + k + '"]'); if(sw) sw.style.background = v;
+  themeWheelMark();
+}
+
+/* ── Roda warna: panas (merah-oranye-kuning) di kiri atas, dingin (hijau-biru-ungu) di kanan bawah.
+      Cincin dalam = warna muda, tengah = warna penuh, luar = warna tua. Klik petak untuk memilih. ── */
+let themeTarget = 'accent';
+const THEME_TG = {accent:'Utama', accent2:'Kedua', bg:'Latar', text:'Teks'};
+function themeHsl(h, s, l){
+  const a = s * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
+  return '#' + [f(0), f(8), f(4)].map(v => ('0' + Math.round(v * 255).toString(16)).slice(-2)).join('');
+}
+function themeWheelHtml(){
+  const t = themeCur(), C = 130, R0 = 30, R1 = 122, SEG = 24, RING = [.93, .84, .75, .66, .57, .48, .38, .28], dr = (R1 - R0) / RING.length;
+  const pt = (r, a) => [C + r * Math.sin(a), C - r * Math.cos(a)], cur = (t[themeTarget] || '').toLowerCase();
+  let cells = '', mk = null;
+  for(let k = 0; k < SEG; k++){
+    const a0 = k * 2 * Math.PI / SEG, a1 = (k + 1) * 2 * Math.PI / SEG, hue = (360 - (k + .5) * 360 / SEG) % 360;
+    RING.forEach((l, i) => {
+      const r0 = R0 + i * dr, r1 = r0 + dr, c = themeHsl(hue, .85, l);
+      const p = [pt(r1, a0), pt(r1, a1), pt(r0, a1), pt(r0, a0)].map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)), mid = pt((r0 + r1) / 2, (a0 + a1) / 2);
+      cells += '<path d="M' + p[0] + 'A' + r1.toFixed(1) + ' ' + r1.toFixed(1) + ' 0 0 1 ' + p[1] + 'L' + p[2] + 'A' + r0.toFixed(1) + ' ' + r0.toFixed(1) + ' 0 0 0 ' + p[3] + 'Z" fill="' + c + '" data-c="' + c + '" data-x="' + mid[0].toFixed(1) + '" data-y="' + mid[1].toFixed(1) + '"/>';
+      if(c === cur) mk = mid;
+    });
+  }
+  if(cur === '#ffffff') mk = [C, C];
+  return `<div class="th-wheel">
+    <div class="th-tgs"><span>Pilih warna untuk:</span>${Object.keys(THEME_TG).map(k => `<button type="button" class="th-tg${k === themeTarget ? ' on' : ''}" data-tg="${k}" onclick="themeTargetSet('${k}')"><i data-sw="${k}" style="background:${t[k]}"></i>${THEME_TG[k]}</button>`).join('')}</div>
+    <svg class="thw" viewBox="0 0 260 260" onclick="themeWheelPick(event)" role="img" aria-label="Roda warna panas dan dingin">${cells}<circle cx="${C}" cy="${C}" r="${R0 - 2}" fill="#ffffff" stroke="#d9d6ec" data-c="#ffffff" data-x="${C}" data-y="${C}"/>
+      <line x1="14" y1="246" x2="246" y2="14" stroke="#2b2850" stroke-width="1.2" pointer-events="none"/>
+      <text x="6" y="16" font-size="13" font-weight="800" fill="#2b2850" pointer-events="none">panas</text><text x="254" y="254" text-anchor="end" font-size="13" font-weight="800" fill="#2b2850" pointer-events="none">dingin</text>
+      <g id="thwMk" pointer-events="none"${mk ? ' transform="translate(' + mk[0].toFixed(1) + ' ' + mk[1].toFixed(1) + ')"' : ' style="display:none"'}><circle r="7.5" fill="none" stroke="#fff" stroke-width="3.2"/><circle r="7.5" fill="none" stroke="#2b2850" stroke-width="1.4"/></g></svg>
+    <div class="th-note">Warna <b>panas</b> (merah, oranye, kuning) terasa hangat dan energik; warna <b>dingin</b> (hijau, biru, ungu) terasa tenang. Cincin dalam = lebih muda, cincin luar = lebih tua. Titik putih di tengah = putih.</div></div>`;
+}
+function themeTargetSet(k){ themeTarget = k; document.querySelectorAll('.th-tg').forEach(b => b.classList.toggle('on', b.dataset.tg === k)); themeWheelMark(); }
+function themeWheelPick(e){ const c = e.target && e.target.dataset && e.target.dataset.c; if(c) themeSet(themeTarget, c); }
+function themeWheelMark(){
+  const mk = document.getElementById('thwMk'); if(!mk) return;
+  const v = (themeCur()[themeTarget] || '').toLowerCase(), el = [].find.call(document.querySelectorAll('.thw [data-c]'), x => x.dataset.c === v);
+  if(el){ mk.setAttribute('transform', 'translate(' + el.dataset.x + ' ' + el.dataset.y + ')'); mk.style.display = ''; } else mk.style.display = 'none';
+}
 function themePreset(i){ const p = THEME_PRE[i]; themeDraft = Object.assign(themeCur(), {accent:p[1], accent2:p[2]}); window.applyTheme(themeDraft); mdRender(); }
 function themeLum(h){ const c = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
 async function themeSave(){
