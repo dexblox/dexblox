@@ -8,7 +8,7 @@
 // Perangkat dicatat di Redis: admin:dev:<id> (kedaluwarsa otomatis bersama sesi 30 hari) + indeks admin:devices.
 // <id> = 16 karakter pertama tanda tangan token sesi, jadi satu token = satu perangkat. Tidak dikirim ke browser.
 const { kvGet, kvPost, kvZadd, kvZrem, kvZrangeRev, kvDel } = require('./_kv');
-const { clientIp } = require('./_ratelimit');
+const { readVisits, uaLabel, cleanIp } = require('./_visits');
 
 const IDX = 'admin:devices';
 const DEV = id => 'admin:dev:' + id;
@@ -19,30 +19,6 @@ function parseSession(tok) {
   return m ? { exp: Number(m[1]), id: m[2].slice(0, 16) } : null;
 }
 const tokenOf = req => String(req.headers['x-admin-pass'] || '');
-const cleanIp = req => clientIp(req).replace(/[^0-9a-fA-F:.]/g, '').slice(0, 45) || 'tidak diketahui';
-
-// "Android (SM-A525F) · Chrome", "Windows · Edge", dst.
-function uaLabel(ua) {
-  ua = String(ua || '');
-  let os = /Android/i.test(ua) ? 'Android'
-    : /iPhone|iPad|iPod/i.test(ua) ? 'iOS'
-    : /Windows/i.test(ua) ? 'Windows'
-    : /Mac OS X|Macintosh/i.test(ua) ? 'macOS'
-    : /CrOS/.test(ua) ? 'ChromeOS'
-    : /Linux/i.test(ua) ? 'Linux' : 'Perangkat';
-  if (os === 'Android') {
-    const m = /Android[^;)]*;\s*([^;)]+)/.exec(ua);
-    const model = m && m[1].trim();
-    if (model && model !== 'K' && !/^Linux/i.test(model)) os += ' (' + model.slice(0, 24) + ')';
-  }
-  const br = /Edg(e|A|iOS)?\//.test(ua) ? 'Edge'
-    : /OPR\/|Opera/.test(ua) ? 'Opera'
-    : /SamsungBrowser/.test(ua) ? 'Samsung Internet'
-    : /Firefox|FxiOS/.test(ua) ? 'Firefox'
-    : /Chrome|CriOS/.test(ua) ? 'Chrome'
-    : /Safari/.test(ua) ? 'Safari' : 'Browser';
-  return os + ' · ' + br;
-}
 
 async function saveDevice(rec) {
   const ttl = Math.max(60, Math.floor((rec.exp - Date.now()) / 1000));
@@ -128,9 +104,10 @@ async function statusHandler(req, res) {
 
     // Perangkat yang sedang membuka tab ini: perbarui "terakhir aktif" / IP, atau catat bila belum ada
     // (sesi yang dibuat sebelum fitur ini ada akan muncul di sini pada saat pertama membuka tab Sistem).
-    let devices = [], devErr = null;
+    let devices = [], devErr = null, visits = null;
     const [systems] = await Promise.all([
       runChecks(),
+      (async () => { try { visits = await readVisits(); } catch (e) { visits = { error: String((e && e.message) || e).slice(0, 160) }; } })(),
       (async () => {
         try {
           if (s) {
@@ -151,7 +128,8 @@ async function statusHandler(req, res) {
       checkedAt: Date.now(),
       ok: systems.every(x => x.ok),
       systems,
-      devices: { count: devices.length, list: devices, error: devErr }
+      devices: { count: devices.length, list: devices, error: devErr },
+      visits
     });
   } catch (e) {
     res.status(500).json({ error: 'Gagal memeriksa sistem: ' + String((e && e.message) || e).slice(0, 200) });
