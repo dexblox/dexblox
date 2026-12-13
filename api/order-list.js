@@ -2,6 +2,7 @@
 const { kvGet, kvZrem, kvZrangeRev, kvUsage } = require('./_kv');
 const { isAdmin, makeSession, refreshOrder } = require('./_orders');
 const { rateLimit } = require('./_ratelimit');
+const { registerDevice, unregisterDevice, statusHandler } = require('./_adminstatus');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET' && req.method !== 'POST') return res.status(405).json({ error: 'Method tidak diizinkan' });
@@ -9,6 +10,15 @@ module.exports = async function handler(req, res) {
   const rl = await rateLimit(req, 'olist', 30, 60);
   if (!rl.ok) return res.status(429).json({ error: 'Terlalu banyak permintaan' });
   if (!isAdmin(req)) return res.status(401).json({ error: 'Password admin salah' });
+
+  // GET /api/order-list?status=1 -> status sistem (hijau/merah) + daftar perangkat login admin (lihat _adminstatus.js)
+  if (req.query && req.query.status) return statusHandler(req, res);
+
+  // GET /api/order-list?logout=1 -> hapus perangkat ini dari daftar perangkat login
+  if (req.query && req.query.logout) {
+    try { await unregisterDevice(req); } catch (_) {}
+    return res.status(200).json({ ok: true });
+  }
 
   // GET /api/order-list?usage=1 -> pemakaian Redis (memori, kunci, perintah bulan ini); dipanggil manual dari panel admin
   if (req.query && req.query.usage) {
@@ -41,7 +51,10 @@ module.exports = async function handler(req, res) {
       }
     }
     const out = { orders, stats };
-    if (req.query && req.query.login) out.session = makeSession(); // login baru -> beri token sesi (30 hari)
+    if (req.query && req.query.login) {
+      out.session = makeSession(); // login baru -> beri token sesi (30 hari)
+      try { await registerDevice(req, out.session); } catch (e) { console.error('registerDevice:', e); } // catat perangkat + IP
+    }
     return res.status(200).json(out);
   } catch (e) {
     console.error('order-list:', e);
