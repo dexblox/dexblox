@@ -2111,6 +2111,10 @@ a.site-banner[href]:active{transform:scale(.99);}
 .sys-dev.me{border-color:#bfdbfe;background:#f3f8ff;}
 .sys-di{flex:none;width:34px;height:34px;border-radius:10px;background:#e8e8f2;color:#4b4870;display:flex;align-items:center;justify-content:center;} .sys-di svg{width:18px;height:18px;}
 .sys-dev .sys-t b em{font-style:normal;font-size:.58rem;font-weight:800;color:#fff;background:#2563eb;border-radius:99px;padding:2px 7px;margin-left:6px;vertical-align:middle;white-space:nowrap;display:inline-block;}
+.sys-vst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.sys-vst div{background:#f6f5fc;border:1px solid #ececf5;border-radius:12px;padding:10px 8px;text-align:center;}
+.sys-vst span{display:block;font-size:.58rem;font-weight:800;text-transform:uppercase;letter-spacing:.3px;color:#6b6890;}
+.sys-vst b{display:block;font-size:1.1rem;font-weight:800;color:#2b2850;margin-top:3px;}
 .sys-ip{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;color:#2b2850;}
 
 
@@ -6016,6 +6020,12 @@ renderApps();
             <div id="sysList"></div>
           </div>
           <div class="usg-card">
+            <div class="usg-h"><b>Kunjungan Website</b></div>
+            <div class="sys-vst" id="sysVst"></div>
+            <div id="sysVisList" class="usg-note">Tekan Cek untuk melihat jumlah kunjungan pembeli.</div>
+            <div class="usg-note">Dihitung 1x per sesi browser pembeli (bot dan browser admin tidak dihitung), mulai dari update ini. Pengunjung unik = perkiraan dari kombinasi IP + perangkat. Menampilkan 30 kunjungan terakhir.</div>
+          </div>
+          <div class="usg-card">
             <div class="usg-h"><b>Perangkat Login Admin</b><span class="sys-count" id="sysDevCount"></span></div>
             <div id="sysDevList" class="usg-note">Tekan Cek untuk melihat perangkat yang sedang login.</div>
             <div class="usg-note">Setiap perangkat dihitung dari sesi login (berlaku 30 hari). Logout menghapus perangkat dari daftar. Perangkat yang login sebelum fitur ini ada baru muncul setelah membuka tab Sistem.</div>
@@ -6077,6 +6087,17 @@ function openAdminTG(msg){
   try { if (msg && navigator.clipboard) navigator.clipboard.writeText(msg).catch(function(){}); } catch(_) {}
   window.open(ADMIN_TG, '_blank');
 }
+/* Hitung kunjungan pembeli: sekali per sesi browser; browser admin tidak dihitung. Nama HP dari Client Hints (bila ada). */
+(function(){
+  try{
+    if(sessionStorage.getItem('mv') || localStorage.getItem('dbx_adm_sess')) return;
+    sessionStorage.setItem('mv', '1');
+    var send = function(m){ fetch('/api/catalog?visit=1&m=' + encodeURIComponent(m || ''), {cache:'no-store', keepalive:true}).catch(function(){}); };
+    var ud = navigator.userAgentData;
+    if(ud && ud.getHighEntropyValues) ud.getHighEntropyValues(['model']).then(function(h){ send(h && h.model); }).catch(function(){ send(''); });
+    else send('');
+  }catch(_){}
+})();
 const QRIS_TAX  = 0.007; // 0.7%
 const qrisFee = harga => Math.ceil(harga * QRIS_TAX);
 const qrSrc = (payment, size) => payment.qr_image || ('https://api.qrserver.com/v1/create-qr-code/?size=' + size + 'x' + size + '&data=' + encodeURIComponent(payment.payment_number));
@@ -8273,6 +8294,16 @@ function sysBanner(ok, title, sub){
   const b = $('sysBanner'); b.className = 'sys-banner ' + (ok ? 'ok' : 'bad');
   b.innerHTML = '<i class="sys-dot"></i><div><b>' + escHtml(title) + '</b><small>' + escHtml(sub) + '</small></div>';
 }
+function sysRenderVisits(v){
+  const box = $('sysVst'), el = $('sysVisList'), n = x => Number(x || 0).toLocaleString('id-ID');
+  if(!v || v.error){ box.innerHTML = ''; el.className = 'usg-note'; el.textContent = 'Data kunjungan gagal dimuat' + (v && v.error ? ': ' + v.error : '.'); return; }
+  box.innerHTML = '<div><span>Total kunjungan</span><b>' + n(v.total) + '</b></div><div><span>Hari ini</span><b>' + n(v.today) + '</b></div><div><span>Pengunjung unik</span><b>' + n(v.unique) + '</b></div>';
+  el.className = '';
+  el.innerHTML = v.recent && v.recent.length ? v.recent.map(x =>
+    '<div class="sys-dev"><div class="sys-di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></div>' +
+    '<div class="sys-t"><b>' + escHtml(x.label || 'Perangkat') + '</b><small>IP: <span class="sys-ip">' + escHtml(x.ip) + '</span></small><small>' + sysTime(x.t) + ' · ' + sysAgo(x.t) + '</small></div></div>'
+  ).join('') : '<div class="usg-note">Belum ada kunjungan tercatat.</div>';
+}
 function sysRender(d){
   const bad = d.systems.filter(x => !x.ok);
   sysBanner(!bad.length, bad.length ? bad.length + ' sistem bermasalah' : 'Semua sistem normal', 'Dicek ' + sysTime(d.checkedAt));
@@ -8280,6 +8311,7 @@ function sysRender(d){
   $('sysList').innerHTML = d.systems.map(x =>
     '<div class="sys-row ' + (x.ok ? 'ok' : 'bad') + '"><i class="sys-dot"></i><div class="sys-t"><b>' + escHtml(x.name) + '</b><small>' + escHtml(x.detail) + '</small></div><span class="sys-ms">' + x.ms + ' ms</span></div>'
   ).join('');
+  sysRenderVisits(d.visits);
   const dv = d.devices || {count:0, list:[]};
   $('sysDevCount').textContent = dv.count + ' perangkat';
   const el = $('sysDevList');
