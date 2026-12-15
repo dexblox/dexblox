@@ -3,6 +3,7 @@ const { kvGet, kvZrem, kvZrangeRev, kvUsage } = require('./_kv');
 const { isAdmin, makeSession, refreshOrder } = require('./_orders');
 const { rateLimit } = require('./_ratelimit');
 const { registerDevice, unregisterDevice, statusHandler } = require('./_adminstatus');
+const { getOwn, saveSettings, summary } = require('./_ownqris');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET' && req.method !== 'POST') return res.status(405).json({ error: 'Method tidak diizinkan' });
@@ -18,6 +19,18 @@ module.exports = async function handler(req, res) {
   if (req.query && req.query.logout) {
     try { await unregisterDevice(req); } catch (_) {}
     return res.status(200).json({ ok: true });
+  }
+
+  // GET  /api/order-list?ownqris=1                  -> pengaturan QRIS sendiri (aktif? nama merchant)
+  // POST /api/order-list?ownqris=1 {qris?, enabled?} -> simpan; respons memuat pratinjau QR Rp1.000 untuk dites dengan scan
+  if (req.query && req.query.ownqris) {
+    try {
+      if (req.method === 'POST') {
+        const b = (req.body && typeof req.body === 'object') ? req.body : {};
+        return res.status(200).json({ success: true, own: await saveSettings(b) });
+      }
+      return res.status(200).json({ own: summary(await getOwn(), true) });
+    } catch (e) { return res.status(400).json({ success: false, error: String((e && e.message) || e).slice(0, 240) }); }
   }
 
   // GET /api/order-list?usage=1 -> pemakaian Redis (memori, kunci, perintah bulan ini); dipanggil manual dari panel admin

@@ -48,7 +48,7 @@ function isAdmin(req) {
 async function gatewayStatus(txnId) {
   const accountId = process.env.BUATQRIS_ACCOUNT_ID;
   const secret = process.env.BUATQRIS_SECRET_TOKEN;
-  if (!accountId || !secret || !txnId) return 'unknown';
+  if (!accountId || !secret || !txnId || String(txnId).startsWith('OWN-')) return 'unknown';   // OWN- = QRIS sendiri, tidak ada di BuatQris
   try {
     const form = new URLSearchParams({
       action: 'api_check_status', account_id: accountId, secret_token: secret, transaction_id: String(txnId)
@@ -85,7 +85,7 @@ async function refreshOrder(record, opts = {}) {
   if (record.status !== 'unpaid') return record;
 
   const now = Date.now();
-  const canCheck = opts.allowGateway !== false && record.txn_id && (now - (record.lastCheck || 0) >= GATEWAY_CHECK_GAP_MS);
+  const canCheck = opts.allowGateway !== false && record.txn_id && !record.own && (now - (record.lastCheck || 0) >= GATEWAY_CHECK_GAP_MS);
   if (canCheck) {
     record.lastCheck = now;
     const st = await gatewayStatus(record.txn_id);

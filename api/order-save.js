@@ -42,11 +42,12 @@ module.exports = async function handler(req, res) {
 
     let amount = Math.round(Number(b.amount)) || 0;
     let produk = clean(b.produk, 120);
-    let itemId = '', totalTxt = '';
+    let itemId = '', totalTxt = '', payTotal = 0, uniq = 0;
     // Nominal & nama produk diambil dari catatan server saat QR dibuat, bukan dari browser.
     if (txn_id) {
       const t = await kvGet(`txnitem:${txn_id}`);
-      if (t && typeof t === 'object') { amount = Math.round(Number(t.amount)) || amount; produk = clean(t.produk, 120) || produk; itemId = clean(t.item, 60); totalTxt = 'Rp' + amount.toLocaleString('id-ID'); }
+      if (t && typeof t === 'object') { amount = Math.round(Number(t.amount)) || amount; produk = clean(t.produk, 120) || produk; itemId = clean(t.item, 60); totalTxt = 'Rp' + amount.toLocaleString('id-ID');
+        if (t.payTotal) { payTotal = Math.round(Number(t.payTotal)) || 0; uniq = Math.round(Number(t.uniq)) || 0; if (payTotal) totalTxt = 'Rp' + payTotal.toLocaleString('id-ID'); } }
     }
     // Pesanan Pengikut Roblox: catat jumlah followers SAAT DIPESAN (batas waktu 4 dtk, gagal = diabaikan)
     let follow = null;
@@ -62,6 +63,7 @@ module.exports = async function handler(req, res) {
       username: clean(b.username, 120) || '-',
       jenis: clean(b.jenis, 60),
       total: totalTxt || clean(b.total, 30) || String(amount),
+      ...(txn_id.startsWith('OWN-') ? { own: true, uniq: uniq || undefined, payTotal: payTotal || undefined } : {}),   // QRIS sendiri: admin menandai lunas manual
       status: 'unpaid',
       createdAt: Date.now(),
       ...(follow || {})

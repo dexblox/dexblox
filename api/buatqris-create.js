@@ -5,6 +5,7 @@
 const { rateLimit } = require('./_ratelimit');
 const { resolveItem } = require('./_catalog');
 const { kvPost } = require('./_kv');
+const { getOwn, ownActive, createOwn } = require('./_ownqris');
 
 const API = 'https://api.buatqris.site';
 
@@ -17,10 +18,6 @@ module.exports = async function handler(req, res) {
     res.setHeader('Retry-After', String(rl.retryAfter));
     return res.status(429).json({ success: false, error: 'Terlalu banyak permintaan. Coba lagi ' + rl.retryAfter + ' detik lagi.' });
   }
-
-  const accountId = process.env.BUATQRIS_ACCOUNT_ID;
-  const secret = process.env.BUATQRIS_SECRET_TOKEN;
-  if (!accountId || !secret) return res.status(500).json({ success: false, error: 'Konfigurasi pembayaran belum lengkap' });
 
   const body = typeof req.body === 'string' ? safeJson(req.body) : (req.body || {});
   const orderId = String(body.order_id || '').slice(0, 40);
@@ -39,6 +36,27 @@ module.exports = async function handler(req, res) {
       return res.status(409).json({ success: false, error: 'Harga paket sudah berubah. Muat ulang halaman untuk melihat harga terbaru.' });
     }
   }
+
+  // QRIS sendiri aktif (Admin → Sistem): pakai QRIS statis milik toko + kode unik, tanpa BuatQris.
+  let own = null;
+  try { own = await getOwn(); } catch (e) { console.error('getOwn:', e); }
+  if (ownActive(own)) {
+    try {
+      const payment = await createOwn(own, amount);
+      if (official) {
+        try {
+          await kvPost(['SET', 'txnitem:' + payment.txn_id, JSON.stringify({ item: official.id, amount: official.price, produk: official.produk, payTotal: payment.total_payment, uniq: payment.fee }), 'EX', '86400']);
+        } catch (e) { console.error('txnitem:', e); }
+      }
+      return res.status(200).json({ success: true, payment });
+    } catch (e) {
+      return res.status(502).json({ success: false, error: String((e && e.message) || 'Gagal membuat transaksi').slice(0, 200) });
+    }
+  }
+
+  const accountId = process.env.BUATQRIS_ACCOUNT_ID;
+  const secret = process.env.BUATQRIS_SECRET_TOKEN;
+  if (!accountId || !secret) return res.status(500).json({ success: false, error: 'Konfigurasi pembayaran belum lengkap' });
 
   // Semua transaksi (termasuk donasi): biaya ditanggung pembeli. Permintaan dari browser diabaikan.
   const feeBy = process.env.BUATQRIS_FEE_BY === 'user' ? 'user' : 'buyer';
