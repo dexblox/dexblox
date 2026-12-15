@@ -2111,6 +2111,13 @@ a.site-banner[href]:active{transform:scale(.99);}
 .sys-dev.me{border-color:#bfdbfe;background:#f3f8ff;}
 .sys-di{flex:none;width:34px;height:34px;border-radius:10px;background:#e8e8f2;color:#4b4870;display:flex;align-items:center;justify-content:center;} .sys-di svg{width:18px;height:18px;}
 .sys-dev .sys-t b em{font-style:normal;font-size:.58rem;font-weight:800;color:#fff;background:#2563eb;border-radius:99px;padding:2px 7px;margin-left:6px;vertical-align:middle;white-space:nowrap;display:inline-block;}
+
+.own-note{margin-top:.55rem;padding:.55rem .7rem;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:.76rem;line-height:1.5;}
+.adm-own{font-style:normal;font-size:.6rem;font-weight:800;color:#1d4ed8;background:#dbeafe;border-radius:99px;padding:2px 7px;vertical-align:middle;}
+.ownq-ta{width:100%;box-sizing:border-box;margin-top:8px;border:1px solid #d9d6ec;border-radius:12px;padding:10px;font:600 .72rem ui-monospace,SFMono-Regular,Menlo,monospace;color:#2b2850;background:#fff;resize:vertical;}
+.ownq-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;} .ownq-up{position:relative;overflow:hidden;cursor:pointer;} .ownq-up input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0;}
+.ownq-sw{display:flex;align-items:flex-start;gap:10px;margin-top:12px;font-size:.78rem;font-weight:700;color:#2b2850;cursor:pointer;} .ownq-sw input{width:20px;height:20px;flex:none;margin:0;accent-color:#2563eb;}
+.ownq-prev{display:flex;gap:12px;align-items:center;margin-top:12px;padding:10px;border:1px dashed #bfdbfe;border-radius:12px;background:#f8fbff;} .ownq-prev img{width:120px;height:120px;border-radius:8px;background:#fff;flex:none;} .ownq-prev small{font-size:.7rem;line-height:1.5;color:#475569;}
 .sys-vst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
 .sys-vst div{background:#f6f5fc;border:1px solid #ececf5;border-radius:12px;padding:10px 8px;text-align:center;}
 .sys-vst span{display:block;font-size:.58rem;font-weight:800;text-transform:uppercase;letter-spacing:.3px;color:#6b6890;}
@@ -3353,11 +3360,11 @@ textarea.rk-in{resize:none;min-height:76px;line-height:1.45;}
 
     <div id="quickbuy-step-qris" style="display:none;">
       <h3>Pembayaran QRIS</h3>
-      <p class="sub">Scan QR pakai e-wallet / m-banking kamu — diproses via BuatQris.</p>
+      <p class="sub">Scan QR pakai e-wallet / m-banking kamu — nominal sudah terisi otomatis.</p>
       <div class="qris-order" style="margin-bottom:0.8rem;">
         <div class="qrow"><span>Order ID</span><strong id="qbOrderIdTxt">-</strong></div>
         <div class="qrow"><span>Produk</span><strong id="qbSubtotalTxt">Rp0</strong></div>
-        <div class="qrow"><span>Biaya Admin QRIS</span><strong id="qbFeeTxt" style="color:var(--primary);">+ Rp0</strong></div>
+        <div class="qrow"><span id="qbFeeLbl">Biaya Admin QRIS</span><strong id="qbFeeTxt" style="color:var(--primary);">+ Rp0</strong></div>
         <div class="qrow" style="border-top:1px dashed var(--border);margin-top:6px;padding-top:8px;">
           <span>Total Bayar</span><strong id="qbTotalPayTxt" style="color:var(--primary);font-size:1.05rem;">Rp0</strong>
         </div>
@@ -3545,11 +3552,11 @@ textarea.rk-in{resize:none;min-height:76px;line-height:1.45;}
 
     <div id="donation-step-qris" style="display:none;">
       <h3>Pembayaran QRIS</h3>
-      <p class="sub">Scan QR pakai e-wallet / m-banking kamu — diproses via BuatQris.</p>
+      <p class="sub">Scan QR pakai e-wallet / m-banking kamu — nominal sudah terisi otomatis.</p>
       <div class="qris-order" style="margin-bottom:0.8rem;">
         <div class="qrow"><span>Order ID</span><strong id="donOrderIdTxt">-</strong></div>
         <div class="qrow"><span>Nominal Donasi</span><strong id="donSubtotalTxt">Rp0</strong></div>
-        <div class="qrow"><span>Biaya Admin QRIS</span><strong id="donFeeTxt" style="color:var(--primary);">+ Rp0</strong></div>
+        <div class="qrow"><span id="donFeeLbl">Biaya Admin QRIS</span><strong id="donFeeTxt" style="color:var(--primary);">+ Rp0</strong></div>
         <div class="qrow" style="border-top:1px dashed var(--border);margin-top:6px;padding-top:8px;">
           <span>Total Bayar</span><strong id="donTotalPayTxt" style="color:var(--primary);font-size:1.05rem;">Rp0</strong>
         </div>
@@ -4770,6 +4777,7 @@ async function quickBuyGoToPay(){
   document.getElementById('qbOrderIdTxt').textContent   = qbOid;
   document.getElementById('qbSubtotalTxt').textContent  = formatRp(amount);
   document.getElementById('qbFeeTxt').textContent       = '+ ' + formatRp(fee);
+  document.getElementById('qbFeeLbl').textContent       = payment.own ? 'Kode Unik' : 'Biaya Admin QRIS';
   document.getElementById('qbTotalPayTxt').textContent  = formatRp(total);
   document.getElementById('qbQrisAmount').textContent   = formatRp(total);
   document.getElementById('qbQrImg').src = qrSrc(payment, 280);
@@ -5486,6 +5494,7 @@ async function donationGoToPay(){
   document.getElementById('donOrderIdTxt').textContent  = donationOid;
   document.getElementById('donSubtotalTxt').textContent = formatRp(amount);
   document.getElementById('donFeeTxt').textContent      = '+ ' + formatRp(Math.max(extra, 0));
+  document.getElementById('donFeeLbl').textContent      = payment.own ? 'Kode Unik' : 'Biaya Admin QRIS';
   document.getElementById('donFeeTxt').parentElement.style.display = extra > 0 ? '' : 'none';
   document.getElementById('donTotalPayTxt').textContent = formatRp(total);
   document.getElementById('donQrisAmount').textContent  = formatRp(total);
@@ -5798,7 +5807,7 @@ renderApps();
           <div class="cp-sum" id="cpRingkasan">
             <div class="cp-sr"><span>Paket</span><b id="cpRPaket">—</b></div>
             <div class="cp-sr"><span>Harga sewa</span><b id="cpRHarga">—</b></div>
-            <div class="cp-sr"><span>Biaya QRIS</span><b id="cpRFee">—</b></div>
+            <div class="cp-sr"><span id="cpRFeeLbl">Biaya QRIS</span><b id="cpRFee">—</b></div>
             <div class="cp-sr tot"><span>Total</span><b id="cpRTotal">—</b></div>
           </div>
         </div>
@@ -6025,6 +6034,18 @@ renderApps();
             <div class="usg-h"><b>Status Sistem</b><button type="button" class="sh-b" onclick="sysLoad()" id="sysBtn">Cek</button></div>
             <div class="sys-banner" id="sysBanner"><i class="sys-dot"></i><div><b>Belum dicek</b><small>Tekan Cek untuk memeriksa semua sistem.</small></div></div>
             <div id="sysList"></div>
+          </div>
+          <div class="usg-card" id="ownqCard">
+            <div class="usg-h"><b>QRIS Sendiri (GoPay)</b><span class="sys-count" id="ownqBadge"></span></div>
+            <div class="usg-note" id="ownqInfo">Memuat…</div>
+            <textarea id="ownqText" class="ownq-ta" rows="3" placeholder="Tempel teks QRIS statis di sini (diawali 000201…)" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+            <div class="ownq-row">
+              <label class="sh-b ownq-up">Baca dari foto QR<input type="file" accept="image/*" id="ownqFile" onchange="ownqReadPhoto(this)"></label>
+              <button type="button" class="sh-b" onclick="ownqSave()">Simpan QRIS</button>
+            </div>
+            <label class="ownq-sw"><input type="checkbox" id="ownqOn" onchange="ownqToggle(this.checked)"><span>Pakai QRIS sendiri untuk pembayaran pembeli (nominal + kode unik)</span></label>
+            <div id="ownqPrev"></div>
+            <div class="usg-note">Saat aktif, pembeli membayar ke QRIS-mu dengan nominal <b>harga + kode unik 1–999</b>. Kalau ada notifikasi masuk di GoPay, cari nominal yang sama di tab Pesanan (Belum Bayar) lalu tekan <b>✓ Sudah Bayar</b>. Saat nonaktif, pembayaran kembali lewat BuatQris. Teks QRIS didapat dengan men-scan QR statis memakai aplikasi pemindai lalu menyalin hasilnya.</div>
           </div>
           <div class="usg-card">
             <div class="usg-h"><b>Kunjungan Website</b></div>
@@ -6845,11 +6866,12 @@ async function goToPay() {
     <div class="qrow"><span class="qk">Paket</span>       <span class="qv">${selectedPaket.label}</span></div>
     <div class="qrow"><span class="qk">Tipe</span>        <span class="qv">${activeType==='slow'?'5-7 Hari':activeType==='joki'?'Joki Level':activeType==='vu'?'Via Username':activeType==='follow'?'Pengikut Roblox':'Via Login'}</span></div>
     <div class="qrow"><span class="qk">Harga Paket</span> <span class="qv">${rp(selectedPaket.harga)}</span></div>
-    <div class="qrow"><span class="qk">Biaya Admin QRIS</span>  <span class="qv" style="color:var(--primary);">+ ${rp(fee)}</span></div>
+    <div class="qrow"><span class="qk">${payment.own ? 'Kode Unik' : 'Biaya Admin QRIS'}</span>  <span class="qv" style="color:var(--primary);">+ ${rp(fee)}</span></div>
     <div class="qrow" style="border-top:1px solid var(--border);padding-top:0.4rem;margin-top:0.1rem;">
       <span class="qk" style="font-weight:800;">Total Bayar</span>
       <span class="qv orn" style="font-size:1rem;">${rp(total)}</span>
     </div>
+    ${payment.own ? `<div class="own-note">Bayar <b>tepat ${rp(total)}</b> (sudah termasuk kode unik). Pembayaran dikonfirmasi admin; biasanya beberapa menit dan halaman ini lanjut otomatis.</div>` : ''}
   `;
   $('qrisAmount').textContent = rp(total);
   $('qrImg').src = qrSrc(payment, 280);
@@ -6916,11 +6938,11 @@ async function handlePaymentSuccess() {
   const produkLabel = activeType==='joki' ? `${selectedPaket.lvl} Level` : activeType==='follow' ? `${selectedPaket.flw} Pengikut` : `${selectedPaket.rbx} Robux`;
   orderMarkPaidLocal(currentOid);
 
-  // Kirim notifikasi ke Discord (pembayaran sudah terverifikasi via BuatQris)
+  // Kirim notifikasi ke Discord (pembayaran sudah terverifikasi)
   try {
     const WH = 'https://discord.com/api/webhooks/1474701584775643269/c4rhXs0f7Tc4Kk_uaiOBtNuLpftvZmXWccwvU7BwPTNTJ92To8IQKhN_gW0DtXx-UUpU';
     const msg = [
-      '**Pembayaran Terverifikasi (BuatQris) — MENG STORE**','',
+      '**Pembayaran Terverifikasi — MENG STORE**','',
       `ID Pesanan: \`${currentOid}\``,
       `Username: ${uname}`,
       activeType==='joki' ? `Level: ${selectedPaket.lvl} Level` : activeType==='follow' ? `Pengikut: ${selectedPaket.flw} Followers` : `Robux: ${selectedPaket.rbx} Robux`,
@@ -7193,6 +7215,7 @@ async function cpGoToPay() {
     username: '-', jenis: 'Cloud Phone', total: rp(CP_TOTAL), demo: cpDemoMode,
     pay: { img: payment.qr_image, num: payment.payment_number, url: payment.payment_url, exp: payment.expired_at } });
   $('cpRFee').textContent   = '+ ' + rp(CP_FEE);
+  $('cpRFeeLbl').textContent = payment.own ? 'Kode Unik' : 'Biaya QRIS';
   $('cpRTotal').textContent = rp(CP_TOTAL);
   $('cpQrImg').src = qrSrc(payment, 166);
   $('cpOrderIdShow').textContent = cpOid;
@@ -7294,11 +7317,11 @@ async function cpHandlePaymentSuccess() {
   const produkLabel = `${cpProd()} · ${cpLabel()}`;
   orderMarkPaidLocal(cpOid);
 
-  // Kirim notifikasi ke Discord (pembayaran sudah terverifikasi via BuatQris)
+  // Kirim notifikasi ke Discord (pembayaran sudah terverifikasi)
   try {
     const WH = 'https://discord.com/api/webhooks/1474701584775643269/c4rhXs0f7Tc4Kk_uaiOBtNuLpftvZmXWccwvU7BwPTNTJ92To8IQKhN_gW0DtXx-UUpU';
     const msg = [
-      '**Pembayaran Terverifikasi (BuatQris) — ' + cpProd() + '**','',
+      '**Pembayaran Terverifikasi — ' + cpProd() + '**','',
       `ID Pesanan: \`${cpOid}\``,
       `Paket    : ${cpProd()} · ${cpLabel()}`,
       `Harga    : ${rp(CP_HARGA)}`,
@@ -7866,7 +7889,8 @@ function renderAdmOrders() {
     const acc = o.username && o.username !== '-' ? o.username : '';
     let act = '';
     if (o.status === 'paid')   act = `<button class="adm-btn ok" onclick="setOrderStatus('${id}','done')">Succeed</button><button class="adm-btn bad" onclick="setOrderStatus('${id}','cancel','Batalkan pesanan ${id}?')">Batal</button>`;
-    if (o.status === 'unpaid') act = `<button class="adm-btn ok" onclick="setOrderStatus('${id}','done','Pembayaran BELUM terverifikasi. Tetap tandai Succeed?')">Succeed</button><span class="adm-hint">jadi riwayat "Tidak Jadi" setelah 30 menit</span>`;
+    if (o.status === 'unpaid' && o.own) act = `<button class="adm-btn ok" onclick="setOrderStatus('${id}','paid','Nominal ${escHtml(o.total || '')} sudah masuk di GoPay? Tandai SUDAH BAYAR.')">✓ Sudah Bayar</button><span class="adm-hint">cocokkan nominal persis di notifikasi GoPay</span>`;
+    else if (o.status === 'unpaid') act = `<button class="adm-btn ok" onclick="setOrderStatus('${id}','done','Pembayaran BELUM terverifikasi. Tetap tandai Succeed?')">Succeed</button><span class="adm-hint">jadi riwayat "Tidak Jadi" setelah 30 menit</span>`;
     if (o.status === 'expired' || o.status === 'cancel') act = `<button class="adm-btn bad" onclick="deleteOrder('${id}')">Hapus</button>${o.status === 'expired' ? '<span class="adm-hint">hilang otomatis 7 hari</span>' : ''}`;
     if (o.status === 'done')   act = `<button class="adm-btn" onclick="setOrderStatus('${id}','paid','Kembalikan ke Pending?')">Kembalikan ke Pending</button>`;
     return `
@@ -7874,7 +7898,7 @@ function renderAdmOrders() {
       <div class="adm-o-top"><span class="ao-id">${id}</span><span class="stbadge st-${o.status}">${ADM_ST[o.status] || o.status}</span></div>
       <div class="adm-o-prod">${escHtml(o.produk || '-')}</div>
       <div class="adm-o-meta">${escHtml(o.jenis || '-')}${acc ? ' · ' + escHtml(acc) : ''}</div>
-      <div class="adm-o-meta"><b>${escHtml(o.total || admRupiah(o.amount))}</b> · dibuat ${fmtWaktu(o.createdAt)}${o.doneAt ? ' · selesai ' + fmtWaktu(o.doneAt) : ''}${o.expiredAt ? ' · tidak dibayar' : ''}</div>
+      <div class="adm-o-meta"><b>${escHtml(o.total || admRupiah(o.amount))}</b>${o.own ? ' <i class="adm-own">QRIS sendiri</i>' : ''} · dibuat ${fmtWaktu(o.createdAt)}${o.doneAt ? ' · selesai ' + fmtWaktu(o.doneAt) : ''}${o.expiredAt ? ' · tidak dibayar' : ''}</div>
       ${isFlwOrder(o) ? `<div class="adm-flw" data-flw="${id}">${flwInner(o)}</div>` : ''}
       <div class="adm-o-act">${act}${acc ? `<button class="adm-btn ghost" onclick="admCopy(this,'${escHtml(acc).replace(/'/g, '&#39;')}')">Salin akun</button>` : ''}</div>
     </div>`;
@@ -8137,7 +8161,7 @@ function admSetTab(t){
   if(t === 'shop') shRender();
   if(t === 'media') mdRender();
   if(t === 'rekber') rkAdmRender(false);
-  if(t === 'system') sysLoad();
+  if(t === 'system'){ sysLoad(); ownqLoad(); }
 }
 admSetTab('orders');
 function admCatReset(){ pzDraft = {}; pzQuery = ''; mdBusy = {}; shDraft = null; shView = null; shQuery = ''; admSetTab('orders'); }
@@ -8347,6 +8371,42 @@ async function sysLoad(){
   }finally{
     sysBusy = false; btn.disabled = false; btn.textContent = 'Cek ulang';
   }
+}
+
+/* ── ADMIN: QRIS sendiri (GoPay) — simpan QRIS statis, aktif/nonaktif, pratinjau QR ── */
+async function ownqApi(method, body){
+  const r = await fetch('/api/order-list?ownqris=1', {method, headers:{'x-admin-pass':admPassVal, 'Content-Type':'application/json'}, body: body ? JSON.stringify(body) : undefined});
+  const d = await r.json().catch(() => ({}));
+  if(r.status === 401){ doAdminLogout(); throw new Error('Sesi admin habis, login lagi'); }
+  if(!r.ok) throw new Error(d.error || ('Server membalas HTTP ' + r.status));
+  return d;
+}
+function ownqRender(o){
+  o = o || {};
+  $('ownqBadge').textContent = o.enabled ? 'Aktif' : (o.hasQris ? 'Nonaktif' : '');
+  $('ownqOn').checked = !!o.enabled;
+  $('ownqInfo').textContent = o.hasQris ? ('Tersimpan: ' + (o.name || '(tanpa nama)') + (o.city ? ' · ' + o.city : '') + (o.enabled ? ' — dipakai untuk pembayaran.' : ' — belum diaktifkan.')) : 'Belum ada QRIS tersimpan.';
+  $('ownqPrev').innerHTML = o.preview ? '<div class="ownq-prev"><img src="' + o.preview + '" alt="Pratinjau QRIS Rp1.000"><small>Tes: scan dengan GoPay/m-banking. Harus muncul nama <b>' + escHtml(o.name || 'merchant') + '</b> dan nominal <b>Rp1.000</b>. <b>Jangan dibayar.</b></small></div>' : '';
+}
+async function ownqLoad(){ try{ ownqRender((await ownqApi('GET')).own); }catch(e){ $('ownqInfo').textContent = 'Gagal memuat: ' + e.message; } }
+async function ownqSave(){
+  const v = $('ownqText').value.trim();
+  if(!v){ toast('Tempel teks QRIS dulu', 3000); return; }
+  try{ const d = await ownqApi('POST', {qris: v}); $('ownqText').value = ''; ownqRender(d.own); toast('✓ QRIS disimpan. Tes dulu dengan scan pratinjaunya.', 4500); }
+  catch(e){ toast(e.message, 6000); }
+}
+async function ownqToggle(on){
+  try{ const d = await ownqApi('POST', {enabled: on}); ownqRender(d.own); toast(on ? '✓ QRIS sendiri aktif: pembeli kini membayar ke QRIS-mu' : 'QRIS sendiri dimatikan: pembayaran kembali lewat BuatQris', 4500); }
+  catch(e){ $('ownqOn').checked = !on; toast(e.message, 6000); }
+}
+async function ownqReadPhoto(inp){
+  const f = inp.files && inp.files[0]; inp.value = ''; if(!f) return;
+  if(!('BarcodeDetector' in window)){ toast('Browser ini belum bisa membaca QR dari foto. Scan QR dengan aplikasi pemindai, lalu tempel teksnya di kotak.', 7000); return; }
+  try{
+    const bmp = await createImageBitmap(f), r = await new BarcodeDetector({formats:['qr_code']}).detect(bmp);
+    if(!r.length){ toast('QR tidak terbaca dari foto. Coba foto yang lebih jelas.', 5000); return; }
+    $('ownqText').value = r[0].rawValue; toast('✓ QR terbaca. Tekan Simpan QRIS.', 4000);
+  }catch(e){ toast('Gagal membaca foto QR', 4500); }
 }
 
 /* ── ADMIN: PRODUK (jumlah, nama, deskripsi, game / cloud phone / aplikasi baru) ───────── */
